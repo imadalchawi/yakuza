@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>𝐘𝐀𝐊𝐔𝐙𝐀 𝐆𝐀𝐍𝐆 — Official</title>
+  <meta name="theme-color" content="#ff6a00"/>
+  <link rel="icon" href="assets/favicon.png"/>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body class="welcomeOn">
+
+  <div class="welcome" id="welcome" aria-hidden="false">
+    <div class="welcomeInner">
+      <div class="welcomeLogoWrap">
+        <picture>
+          <source srcset="assets/logo_new.webp" type="image/webp">
+          <img class="logo" src="assets/logo_new_128.png" width="54" height="54" decoding="async" alt="YAKUZA GANG"/>
+        </picture>
+      </div>
+      <div class="welcomeText">
+        <div class="welcomeTitle">أهلاً بك</div>
+        <div class="welcomeMsg">أنت داخل إلى سجل أخطر وأقوى عصابات ريسبكت على مر التاريخ — انتبه… أنت في حضرة الياكوزا.</div>
+</div>
+    </div>
+  </div>
+
+  <div class="makerTag" title="صنع بواسطة">
+    <span>هذا إهداء لعصابة الياكوزا</span>
+    <b>Discord: imad.sy</b>
+  </div>
+<div class="topbar">
+    <div class="inner">
+      <div class="brand">
+        <picture>
+          <source srcset="assets/logo_new.webp" type="image/webp">
+          <img class="logo" src="assets/logo_new_128.png" width="54" height="54" decoding="async" alt="YAKUZA GANG"/>
+        </picture>
+        <div>
+          <div class="name">𝐘𝐀𝐊𝐔𝐙𝐀 𝐆𝐀𝐍𝐆</div>
+          <div class="tag">Official • Members • Live Schedule</div>
+        </div>
+      </div>
+      <div class="nav">
+<span id="authName" class="authName" style="display:none"></span>
+        <a class="btn secondary" id="gangDiscordBtn" href="https://discord.gg/yakuzart" target="_blank" rel="noopener">ديسكورد العصابة</a>
+        <button class="btn" id="adminLoginBtn">تسجيل دخول</button>
+        <button class="btn secondary" id="logoutBtn" style="display:none">تسجيل خروج</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section class="hero">
+      <div class="card"><div class="pad">
+        <h1 class="h1">𝐘𝐀𝐊𝐔𝐙𝐀 𝐆𝐀𝐍𝐆</h1>
+        <p class="p">إدارة الأعضاء والروابط والمواعيد مباشرة من داخل الصفحة.</p>
+        <div class="row">
+          <input id="search" class="input" placeholder="ابحث عن عضو..."/>
+        </div>
+        <div class="kpi" id="stats"></div>
+      </div></div>
+    </section>
+
+    <section>
+      <div class="grid" id="peopleGrid"></div>
+    </section>
+  </div>
+
+  <!-- Admin Login -->
+  <div class="modal" id="accessModal" aria-hidden="true">
+    <div class="overlay" data-close="1"></div>
+    <div class="dialog dialog-sm">
+      <div class="head"><b>تسجيل دخول</b><button class="btn secondary" data-close="1">إغلاق</button></div>
+      <div class="body">
+        <div class="row">
+          <input id="loginEmail" class="input" type="text" placeholder="الإيميل" autocomplete="off"/>
+          </div>
+          <div class="row">
+            <input id="loginPass" class="input" type="password" placeholder="كلمة السر" autocomplete="off"/>
+        </div>
+        <div class="row">
+          <button class="btn" id="adminLoginDo">تسجيل دخول</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Panel -->
+  <div class="modal" id="adminPanelModal" aria-hidden="true">
+    <div class="overlay" data-close="1"></div>
+    <div class="dialog dialog-sm">
+      <div class="head"><b>لوحة التحكم — إدارة الأعضاء</b><button class="btn secondary" data-close="1">إغلاق</button></div>
+      <div class="body">
+        <div class="row" style="margin-top:0">
+          <button class="btn" id="openAddMember">إضافة عضو</button>
+        </div>
+        <div class="hr"></div>
+        <b>قائمة الأعضاء (تعديل/حذف)</b>
+        <table class="table" id="adminTable"></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Member -->
+  <div class="modal" id="addMemberModal" aria-hidden="true">
+    <div class="overlay" data-close="1"></div>
+    <div class="dialog">
+      <div class="head"><b id="addTitle">إضافة عضو</b><button class="btn secondary" data-close="1">إغلاق</button></div>
+      <div class="body">
+        <div class="card"><div class="pad">
+          <div class="row">
+            <input id="mName" class="input" placeholder="اسم العضو"/>
+            <input id="mTitle" class="input" placeholder="الرتبة / الوصف"/>
+          </div>
+          <div class="row">
+            <input id="mKick" class="input" placeholder="Kick (رابط أو اسم)"/>
+            <input id="mDiscord" class="input" placeholder="Discord (رابط)"/>
+          </div>
+          <div class="row">
+            <input id="mX" class="input" placeholder="X (رابط أو اسم)"/>
+            <input id="mSnap" class="input" placeholder="Snapchat (رابط أو اسم)"/>
+            <input id="mInsta" class="input" placeholder="Instagram (رابط أو اسم)"/>
+          </div>
+          <div class="row">
+            <input id="mTikTok" class="input" placeholder="TikTok (رابط أو اسم)"/>
+            <input id="mYouTube" class="input" placeholder="YouTube (رابط أو اسم)"/>
+          </div>
+          <div class="row">
+            <input id="mEmail" class="input" placeholder="Email (اختياري)"/>
+            <input id="mPassword" class="input" placeholder="Password (اختياري)" type="password" type="password"/>
+          </div>
+          <div class="row">
+            <label class="badge next" style="display:flex;align-items:center;gap:10px">
+              <input id="mHasToday" type="checkbox" style="transform:scale(1.1)"/>
+              <span>بث اليوم؟</span>
+            </label>
+            <input id="mTodayTime" class="input" type="time" style="max-width:220px" disabled/>
+          </div>
+          <div class="row">
+            <input id="mBio" class="input" placeholder="نبذة قصيرة"/>
+            <input id="mAvatarUrl" class="input" placeholder="رابط الصورة (اختياري)"/>
+          </div>
+          <div class="row">
+            <button class="btn" id="saveMemberBtn">حفظ</button>
+            <button class="btn secondary" id="cancelEdit">إلغاء</button>
+          </div>
+          <div class="small" id="memberHint"></div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Member Login -->
+  <div class="modal" id="memberLoginModal" aria-hidden="true">
+    <div class="overlay" data-close="1"></div>
+    <div class="dialog dialog-sm">
+      <div class="head"><b>لوحة العضو — تسجيل دخول</b><button class="btn secondary" data-close="1">إغلاق</button></div>
+      <div class="body">
+        <div class="row">
+          <input id="memEmail" class="input" placeholder="الإيميل"/>
+          <input id="memPass" class="input" placeholder="كلمة السر" type="password" type="password"/>
+        </div>
+        <div class="row"><button class="btn" id="memLoginDo">دخول</button></div>
+        <div class="small">تسجيل الدخول متاح للأعضاء الذين لديهم بيانات محفوظة.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Member Panel -->
+  <div class="modal" id="memberPanelModal" aria-hidden="true">
+    <div class="overlay" data-close="1"></div>
+    <div class="dialog">
+      <div class="head"><b id="memberPanelTitle">لوحة العضو</b><button class="btn secondary" data-close="1">إغلاق</button></div>
+      <div class="body">
+        <div class="card"><div class="pad">
+          <div class="row">
+            <input id="eName" class="input" placeholder="اسم العضو"/>
+            <input id="eTitle" class="input" placeholder="الرتبة / الوصف"/>
+          </div>
+          <div class="row">
+            <input id="eKick" class="input" placeholder="Kick (رابط أو اسم)"/>
+            <input id="eDiscord" class="input" placeholder="Discord (رابط)"/>
+          </div>
+          <div class="row">
+            <input id="eX" class="input" placeholder="X (رابط أو اسم)"/>
+            <input id="eSnap" class="input" placeholder="Snapchat (رابط أو اسم)"/>
+            <input id="eInsta" class="input" placeholder="Instagram (رابط أو اسم)"/>
+          </div>
+          <div class="row">
+            <input id="eTikTok" class="input" placeholder="TikTok (رابط أو اسم)"/>
+            <input id="eYouTube" class="input" placeholder="YouTube (رابط أو اسم)"/>
+          </div>
+          <div class="row">
+            <label class="badge next" style="display:flex;align-items:center;gap:10px">
+              <input id="eHasToday" type="checkbox" style="transform:scale(1.1)"/>
+              <span>بث اليوم؟</span>
+            </label>
+            <input id="eTodayTime" class="input" type="time" style="max-width:220px" disabled/>
+          </div>
+          <div class="row">
+            <input id="eBio" class="input" placeholder="نبذة قصيرة"/>
+            <input id="eAvatarUrl" class="input" placeholder="رابط الصورة (اختياري)"/>
+          </div>
+          <div class="row">
+            <button class="btn" id="saveMemberEdits">حفظ</button>
+          </div>
+          <div class="small">الإيميل/الباسورد غير قابلين للتعديل من العضو.</div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nice Toast + Confirm (replaces alert/confirm) -->
+  <div class="toast" id="toast" aria-hidden="true"></div>
+  <div class="modal" id="confirmModal" aria-hidden="true">
+    <div class="overlay" data-close="1"></div>
+    <div class="dialog dialog-sm">
+      <div class="head"><b id="confirmTitle">تأكيد</b><button class="btn secondary" data-close="1">إغلاق</button></div>
+      <div class="body">
+        <div id="confirmText" class="p" style="margin:0"></div>
+        <div class="row" style="justify-content:flex-start">
+          <button class="btn danger" id="confirmYes">نعم</button>
+          <button class="btn secondary" id="confirmNo">إلغاء</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data Modal -->
+  </div>
+
+
+  <footer class="footerCopy">جميع الحقوق محفوظة لعصابة الياكوزا — سيرفر ريسبكت 2026</footer>
+
+<script src="app.js" defer></script>
+<script src="main.js" defer></script>
+
+</body>
+</html>
