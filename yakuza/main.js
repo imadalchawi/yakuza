@@ -112,8 +112,9 @@ const ICONS = {
       </linearGradient>
     </defs>
     <rect x="3" y="3" width="18" height="18" rx="5" fill="url(#ig)"></rect>
-    <path fill="#fff" d="M12 8.2A3.8 3.8 0 1 0 15.8 12 3.8 3.8  0 12 8.2zm0 6.2A2.4 2.4 0 1 1 14.4 12 2.4 2.4  1 12 14.4zm4.2-6.7a.9.9 0 1 1-.9-.9.9.9  1 .9.9z"></path>
-  </svg>`,
+    <circle cx="12" cy="12" r="3.2" fill="none" stroke="#fff" stroke-width="1.8"></circle>
+    <circle cx="17.1" cy="6.9" r="1.0" fill="#fff"></circle>
+  </svg>`,`
   tiktok: `<svg viewBox="0 0 24 24" aria-hidden="true">
     <path fill="#00f2ea" d="M15.5 3c.6 2.8 2.6 4.8 5.5 5.2v3.1c-2.1-.1-4-.8-5.5-2v6.5c0 3.4-2.7 6.1-6.1 6.1S3.3 19.2 3.3 15.8c0-3.4 2.7-6.1 6.1-6.1.4 0 .8 0 1.2.1v3.2c-.4-.1-.8-.2-1.2-.2-1.6 0-2.9 1.3-2.9 3 0 1.6 1.3 3 2.9 3s2.9-1.3 2.9-3V3h3.3z"></path>
     <path fill="#ff004f" d="M14.4 4.2v14c0 2.9-2.3 5.2-5.1 5.2-2.6 0-4.8-2-5.1-4.7.5 1.7 2.1 3 4 3 2.3 0 4.2-1.9 4.2-4.3V6.1c1.2 1.6 2.7 2.8 4.4 3.4V6.4c-1-.6-1.9-1.4-2.4-2.2z"></path>
@@ -424,7 +425,7 @@ $("#adminLoginDo").addEventListener("click",()=>{
   }
 
   // Member credentials (must exist on member card)
-  const member = state.people.find(p => (p.email||"").toLowerCase() === email.toLowerCase() && (p.password||"") === pass);
+  const member = state.people.find(p => String(p.auth?.email||"").trim().toLowerCase() === email.toLowerCase() && String(p.auth?.password||"") === pass);
   if(member){
     adminAuthed = false;
     memberAuthedId = member.id;
