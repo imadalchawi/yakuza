@@ -1,0 +1,61 @@
+export async function onRequest(context) {
+  const { request, env } = context;
+  const url = new URL(request.url);
+
+  // Basic CORS for same-origin; allow tools like curl/postman too.
+  const corsHeaders = {
+    "access-control-allow-origin": url.origin,
+    "access-control-allow-methods": "GET,PUT,OPTIONS",
+    "access-control-allow-headers": "content-type",
+  };
+
+  if (request.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: corsHeaders });
+  }
+
+  const KV = env.YAKUZA_KV;
+  if (!KV) {
+    return new Response(JSON.stringify({ error: "KV binding YAKUZA_KV is missing" }), {
+      status: 500,
+      headers: { "content-type": "application/json", ...corsHeaders },
+    });
+  }
+
+  const key = "yakuzagang:data:v1";
+
+  if (request.method === "GET") {
+    const raw = await KV.get(key);
+    const body = raw ? raw : JSON.stringify({ people: [] });
+    return new Response(body, {
+      status: 200,
+      headers: { "content-type": "application/json", ...corsHeaders },
+    });
+  }
+
+  if (request.method === "PUT") {
+    let payload;
+    try {
+      payload = await request.json();
+    } catch {
+      return new Response(JSON.stringify({ error: "Invalid JSON" }), {
+        status: 400,
+        headers: { "content-type": "application/json", ...corsHeaders },
+      });
+    }
+
+    // Minimal validation
+    const people = Array.isArray(payload?.people) ? payload.people : [];
+
+    await KV.put(key, JSON.stringify({ people }));
+
+    return new Response(JSON.stringify({ ok: true, count: people.length }), {
+      status: 200,
+      headers: { "content-type": "application/json", ...corsHeaders },
+    });
+  }
+
+  return new Response(JSON.stringify({ error: "Method Not Allowed" }), {
+    status: 405,
+    headers: { "content-type": "application/json", ...corsHeaders },
+  });
+}

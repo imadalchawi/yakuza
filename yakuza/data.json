@@ -1,0 +1,28 @@
+{
+  "admin": {
+    "email": "admin@yakuza.local",
+    "password": "7582"
+  },
+  "people": [
+    {
+      "id": "member-1",
+      "name": "عضو #1",
+      "title": "Streamer",
+      "bio": "نبذة قصيرة عن العضو…",
+      "avatar": "assets/logo.webp",
+      "links": {
+        "kick": "",
+        "x": "",
+        "discord": ""
+      },
+      "auth": {
+        "email": "member1@yakuza.local",
+        "password": "1111"
+      },
+      "schedule": {
+        "nextStreamISO": "",
+        "liveNow": false
+      }
+    }
+  ]
+}
