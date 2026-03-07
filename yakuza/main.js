@@ -112,9 +112,7 @@ const ICONS = {
       </linearGradient>
     </defs>
     <rect x="3" y="3" width="18" height="18" rx="5" fill="url(#ig)"></rect>
-    <rect x="7" y="7" width="10" height="10" rx="3" fill="none" stroke="#fff" stroke-width="1.8"></rect>
-    <circle cx="12" cy="12" r="2.7" fill="none" stroke="#fff" stroke-width="1.8"></circle>
-    <circle cx="16.6" cy="7.4" r="1" fill="#fff"></circle>
+    <path fill="#fff" d="M12 8.2A3.8 3.8 0 1 0 15.8 12 3.8 3.8  0 12 8.2zm0 6.2A2.4 2.4 0 1 1 14.4 12 2.4 2.4  1 12 14.4zm4.2-6.7a.9.9 0 1 1-.9-.9.9.9  1 .9.9z"></path>
   </svg>`,
   tiktok: `<svg viewBox="0 0 24 24" aria-hidden="true">
     <path fill="#00f2ea" d="M15.5 3c.6 2.8 2.6 4.8 5.5 5.2v3.1c-2.1-.1-4-.8-5.5-2v6.5c0 3.4-2.7 6.1-6.1 6.1S3.3 19.2 3.3 15.8c0-3.4 2.7-6.1 6.1-6.1.4 0 .8 0 1.2.1v3.2c-.4-.1-.8-.2-1.2-.2-1.6 0-2.9 1.3-2.9 3 0 1.6 1.3 3 2.9 3s2.9-1.3 2.9-3V3h3.3z"></path>
@@ -144,21 +142,6 @@ let state=loadData();
 const REMOTE_ENABLED = location.protocol === "http:" || location.protocol === "https:";
 let remoteOk = false;
 
-
-async function remoteLoadAdmin(){
-  if(!REMOTE_ENABLED) return null;
-  try{
-    const r = await fetch("/api/admin/data", { cache: "no-store" });
-    if(!r.ok) return null;
-    const j = await r.json();
-    if(j && Array.isArray(j.people)){
-      remoteOk = true;
-      state.people = j.people;
-      return j;
-    }
-  }catch(_){}
-  return null;
-}
 async function remoteLoad(){
   if(!REMOTE_ENABLED) return null;
   try{
@@ -175,16 +158,24 @@ async function remoteLoad(){
 
 async function remoteSave(payload){
   if(!remoteOk) return;
-  await fetch("/api/data", {
+  if(!adminAuthed) return;
+  const r = await fetch("/api/data", {
     method: "PUT",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(payload)
   });
+  if(!r.ok){
+    // Session may have expired
+    remoteOk = false;
+    throw new Error("Remote save failed");
+  }
 }
 
 function persist(){
   try{ saveData(state); }catch(_){ }
-  if(remoteOk){ remoteSave({ people: state.people }).catch(()=>{}); }
+  if(adminAuthed){
+    remoteSave({ people: state.people }).catch(()=>{ remoteOk = false; });
+  }
 }
 
 // Ensure stable insertion order for non-leader roles (new cards go to the end)
@@ -420,53 +411,34 @@ $("#adminLoginDo").addEventListener("click", async ()=>{
     return;
   }
 
-  // Admin login (server-side HttpOnly session cookie)
+  // ✅ Admin login via server (sets HttpOnly cookie)
   try{
-    const res = await fetch("/api/auth/admin-login",{
+    const r = await fetch("/api/auth/admin-login",{
       method:"POST",
-      headers:{"content-type":"application/json"},
-      body: JSON.stringify({ email, password: pass }),
-      cache: "no-store"
+      headers:{ "content-type":"application/json" },
+      body: JSON.stringify({ email, password: pass })
     });
-    if(res.ok){
+
+    if(r.ok){
       adminAuthed = true;
       memberAuthedId = null;
       sessionStorage.setItem("yakuzagang.admin","1");
       sessionStorage.removeItem("yakuzagang.memberId");
+      remoteOk = true;
       closeModal("accessModal");
-      // Load admin-only view (email + hasPassword)
-      await remoteLoadAdmin();
       refreshAuthUI();
       openModal("adminPanelModal");
       return;
     }
-  }catch(_){}
-
-  // Member login (server-side verification)
-  try{
-    const res = await fetch("/api/auth/member-login",{
-      method:"POST",
-      headers:{"content-type":"application/json"},
-      body: JSON.stringify({ email, password: pass }),
-      cache: "no-store"
-    });
-    if(res.ok){
-      const data = await res.json();
-      if(data && data.ok && data.memberId){
-        adminAuthed = false;
-        memberAuthedId = data.memberId;
-        sessionStorage.removeItem("yakuzagang.admin");
-        sessionStorage.setItem("yakuzagang.memberId", data.memberId);
-        closeModal("accessModal");
-        refreshAuthUI();
-        openMemberPanel(data.memberId);
-        return;
-      }
-    }
-  }catch(_){}
+  }catch(e){}
 
   toast("بيانات الدخول غير صحيحة", true);
 });
+
+
+
+
+
 $("#openAddMember").addEventListener("click",()=>{
   if(!adminAuthed) return;
   startAdd();
@@ -594,34 +566,43 @@ $("#saveMemberBtn").addEventListener("click", async()=>{
   toast("تم الحفظ");
 });
 
-$("#memLoginDo").addEventListener("click",()=>{
-  const email=$("#memEmail").value.trim().toLowerCase();
-  const pass=$("#memPass").value;
-  const p=state.people.find(x=>String(x.auth?.email||"").trim().toLowerCase()===email && String(x.auth?.password||"")===pass);
-  if(!p){ toast("بيانات العضو غير صحيحة", true); return; }
-  memberAuthedId=p.id;
-  sessionStorage.setItem("yakuzagang.memberId", memberAuthedId);
-  refreshAuthUI();
-  closeModal("memberLoginModal");
-  $("#memberPanelTitle").textContent="لوحة العضو — "+(p.name||"");
-  $("#eName").value=p.name||""; $("#eTitle").value=p.title||""; $("#eBio").value=p.bio||"";
-  $("#eKick").value=p.links?.kick||""; $("#eDiscord").value=p.links?.discord||"";
-  $("#eX").value=p.links?.x||""; $("#eSnap").value=p.links?.snap||""; $("#eInsta").value=p.links?.insta||""; $("#eTikTok").value=p.links?.tiktok||""; $("#eYouTube").value=p.links?.youtube||"";
-  $("#eAvatarUrl").value=p.avatar||"";
-  const iso=p.schedule?.nextStreamISO||"";
-  if(iso){
-    const d=new Date(iso);
-    if(!Number.isNaN(d.getTime()) && isToday(d)){
-      $("#eHasToday").checked=true; $("#eTodayTime").disabled=false;
-      $("#eTodayTime").value=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
-    }else{
-      $("#eHasToday").checked=false; $("#eTodayTime").disabled=true; $("#eTodayTime").value="";
-    }
-  }else{
-    $("#eHasToday").checked=false; $("#eTodayTime").disabled=true; $("#eTodayTime").value="";
+$("#memLoginDo").addEventListener("click", async ()=>{
+  const email = $("#memEmail").value.trim();
+  const pass  = $("#memPass").value;
+
+  if(!email || !pass){
+    toast("أدخل الإيميل وكلمة السر", true);
+    return;
   }
-  openModal("memberPanelModal");
+
+  try{
+    const r = await fetch("/api/auth/member-login",{
+      method:"POST",
+      headers:{ "content-type":"application/json" },
+      body: JSON.stringify({ email, password: pass })
+    });
+
+    if(r.ok){
+      const data = await r.json();
+      if(data && data.ok && data.memberId){
+        adminAuthed = false;
+        memberAuthedId = data.memberId;
+        sessionStorage.removeItem("yakuzagang.admin");
+        sessionStorage.setItem("yakuzagang.memberId", data.memberId);
+        closeModal("memberLoginModal");
+        closeModal("accessModal");
+        refreshAuthUI();
+        openMemberPanel(data.memberId);
+        return;
+      }
+    }
+
+    toast("بيانات الدخول غير صحيحة", true);
+  }catch(e){
+    toast("تعذّر الاتصال بالخادم", true);
+  }
 });
+
 $("#eHasToday").addEventListener("change",()=> $("#eTodayTime").disabled = !$("#eHasToday").checked);
 
 $("#saveMemberEdits").addEventListener("click", async()=>{
