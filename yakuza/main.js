@@ -404,7 +404,7 @@ $("#adminLoginBtn").addEventListener("click",()=>{
   openModal("accessModal");
 });
 
-$("#adminLoginDo").addEventListener("click",()=>{
+$("#adminLoginDo").addEventListener("click", async ()=>{
   const email = $("#loginEmail").value.trim();
   const pass  = $("#loginPass").value.trim();
 
@@ -413,30 +413,48 @@ $("#adminLoginDo").addEventListener("click",()=>{
     return;
   }
 
-  // Admin credentials
-  if(email === "yakuza" && pass === "7582"){
-    adminAuthed = true;
-    memberAuthedId = null;
-    sessionStorage.setItem("yakuzagang.admin","1");
-    sessionStorage.removeItem("yakuzagang.memberId");
-    closeModal("accessModal");
-    refreshAuthUI();
-    openModal("adminPanelModal");
-    return;
-  }
+  // ✅ Admin login (server-side cookie)
+  try{
+    const res = await fetch("/api/auth/admin-login",{
+      method:"POST",
+      headers:{"content-type":"application/json"},
+      body: JSON.stringify({ email, password: pass })
+    });
 
-  // Member credentials (must exist on member card)
-  const member = state.people.find(p => (p.email||"").toLowerCase() === email.toLowerCase() && (p.password||"") === pass);
-  if(member){
-    adminAuthed = false;
-    memberAuthedId = member.id;
-    sessionStorage.removeItem("yakuzagang.admin");
-    sessionStorage.setItem("yakuzagang.memberId", member.id);
-    closeModal("accessModal");
-    refreshAuthUI();
-    openMemberPanel(member.id);
-    return;
-  }
+    if(res.ok){
+      adminAuthed = true;
+      memberAuthedId = null;
+      sessionStorage.setItem("yakuzagang.admin","1");
+      sessionStorage.removeItem("yakuzagang.memberId");
+      closeModal("accessModal");
+      refreshAuthUI();
+      openModal("adminPanelModal");
+      return;
+    }
+  }catch(e){}
+
+  // ✅ Member login (server-side verification)
+  try{
+    const res = await fetch("/api/auth/member-login",{
+      method:"POST",
+      headers:{"content-type":"application/json"},
+      body: JSON.stringify({ email, password: pass })
+    });
+
+    if(res.ok){
+      const data = await res.json();
+      if(data && data.ok && data.memberId){
+        adminAuthed = false;
+        memberAuthedId = data.memberId;
+        sessionStorage.removeItem("yakuzagang.admin");
+        sessionStorage.setItem("yakuzagang.memberId", data.memberId);
+        closeModal("accessModal");
+        refreshAuthUI();
+        openMemberPanel(data.memberId);
+        return;
+      }
+    }
+  }catch(e){}
 
   toast("بيانات الدخول غير صحيحة", true);
 });
