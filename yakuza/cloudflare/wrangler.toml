@@ -1,6 +1,0 @@
-name = "yakuza-pages"
-compatibility_date = "2026-03-06"
-
-# For Cloudflare Pages + Functions, bind a KV namespace named YAKUZA_KV.
-# Create it in Cloudflare dashboard, then set the binding in Pages project:
-# Settings -> Functions -> KV namespace bindings -> Variable name: YAKUZA_KV
