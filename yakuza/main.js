@@ -159,17 +159,16 @@ async function remoteLoad(){
 async function remoteSave(payload){
   if(!remoteOk) return;
   if(!adminAuthed) return;
-  const adminEmail = (state?.admin?.email || "");
-  const adminPassword = (state?.admin?.password || "");
-  await fetch("/api/data", {
+  const r = await fetch("/api/data", {
     method: "PUT",
-    headers: {
-      "content-type": "application/json",
-      "x-admin-email": adminEmail,
-      "x-admin-password": adminPassword,
-    },
+    headers: { "content-type": "application/json" },
     body: JSON.stringify(payload)
   });
+  if(!r.ok){
+    // Session may have expired
+    remoteOk = false;
+    throw new Error("Remote save failed");
+  }
 }
 
 function persist(){

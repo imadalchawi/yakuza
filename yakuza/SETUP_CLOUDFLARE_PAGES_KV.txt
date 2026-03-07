@@ -27,3 +27,9 @@
 - القراءة (عرض البطاقات) للجميع عبر GET /api/data
 - الحفظ (PUT /api/data) للأدمن فقط، ويتم الإرسال تلقائيًا عندما الأدمن يعمل حفظ/إضافة/حذف.
 - محليًا (فتح index.html عبر file://) كل شيء يبقى LocalStorage كما هو.
+
+
+[SECURITY UPDATE]
+Add this Environment Variable in Cloudflare Pages (Production):
+- SESSION_SECRET = (random long string, e.g. 32+ chars)
+This is used to sign the HttpOnly admin session cookie.
