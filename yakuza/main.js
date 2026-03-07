@@ -445,7 +445,7 @@ $("#adminLoginDo").addEventListener("click", async ()=>{
     return;
   }
 
-  // ✅ Member (old/local): /api/data now returns auth, so we can validate locally
+  // ✅ Member (old/local): validate locally from state.people.auth
   const member = state.people.find(p =>
     (p?.auth?.email || "").toLowerCase() === email.toLowerCase() &&
     (p?.auth?.password || "") === pass
@@ -630,33 +630,32 @@ $("#saveMemberBtn").addEventListener("click", async()=>{
   toast("تم الحفظ");
 });
 
-$("#memLoginDo").addEventListener("click",()=>{
-  const email=$("#memEmail").value.trim().toLowerCase();
-  const pass=$("#memPass").value;
-  const p=state.people.find(x=>String(x.auth?.email||"").trim().toLowerCase()===email && String(x.auth?.password||"")===pass);
-  if(!p){ toast("بيانات العضو غير صحيحة", true); return; }
-  memberAuthedId=p.id;
-  sessionStorage.setItem("yakuzagang.memberId", memberAuthedId);
-  refreshAuthUI();
-  closeModal("memberLoginModal");
-  $("#memberPanelTitle").textContent="لوحة العضو — "+(p.name||"");
-  $("#eName").value=p.name||""; $("#eTitle").value=p.title||""; $("#eBio").value=p.bio||"";
-  $("#eKick").value=p.links?.kick||""; $("#eDiscord").value=p.links?.discord||"";
-  $("#eX").value=p.links?.x||""; $("#eSnap").value=p.links?.snap||""; $("#eInsta").value=p.links?.insta||""; $("#eTikTok").value=p.links?.tiktok||""; $("#eYouTube").value=p.links?.youtube||"";
-  $("#eAvatarUrl").value=p.avatar||"";
-  const iso=p.schedule?.nextStreamISO||"";
-  if(iso){
-    const d=new Date(iso);
-    if(!Number.isNaN(d.getTime()) && isToday(d)){
-      $("#eHasToday").checked=true; $("#eTodayTime").disabled=false;
-      $("#eTodayTime").value=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
-    }else{
-      $("#eHasToday").checked=false; $("#eTodayTime").disabled=true; $("#eTodayTime").value="";
-    }
-  }else{
-    $("#eHasToday").checked=false; $("#eTodayTime").disabled=true; $("#eTodayTime").value="";
+$("#memLoginDo").addEventListener("click", ()=>{
+  const email = ($("#memEmail")?.value || "").trim();
+  const pass  = ($("#memPass")?.value || "").trim();
+
+  if(!email || !pass){
+    toast("أدخل الإيميل وكلمة السر", true);
+    return;
   }
-  openModal("memberPanelModal");
+
+  const member = state.people.find(p =>
+    (p?.auth?.email || "").toLowerCase() === email.toLowerCase() &&
+    (p?.auth?.password || "") === pass
+  );
+
+  if(member){
+    adminAuthed = false;
+    memberAuthedId = member.id;
+    sessionStorage.removeItem("yakuzagang.admin");
+    sessionStorage.setItem("yakuzagang.memberId", member.id);
+    closeModal("memberLoginModal");
+    refreshAuthUI();
+    openMemberPanel(member.id);
+    return;
+  }
+
+  toast("بيانات الدخول غير صحيحة", true);
 });
 $("#eHasToday").addEventListener("change",()=> $("#eTodayTime").disabled = !$("#eHasToday").checked);
 
